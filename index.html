@@ -1573,6 +1573,54 @@ async function carregarRecursos() {
   });
 }
 
+    async function salvarRecurso() {
+  const titulo = document.getElementById("recursoTitulo").value.trim();
+  const descricao = document.getElementById("recursoDescricao").value.trim();
+  const tipoPrazo = document.getElementById("recursoPrazo").value;
+  const dataPrazo = document.getElementById("recursoData").value;
+  const link = document.getElementById("recursoLink").value.trim();
+
+  if (!titulo || !descricao) {
+    alert("Preencha o título e a descrição.");
+    return;
+  }
+
+  if (tipoPrazo === "data" && !dataPrazo) {
+    alert("Selecione uma data para o prazo.");
+    return;
+  }
+
+  const prazo = tipoPrazo === "data" ? dataPrazo : null;
+
+  const { data, error } = await supabaseClient.rpc(
+    "criar_recurso_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id,
+      p_titulo: titulo,
+      p_descricao: descricao,
+      p_prazo: prazo,
+      p_link: link || null
+    }
+  );
+
+  if (error) {
+    console.error("Erro ao salvar recurso:", error);
+    alert("Não foi possível salvar o recurso.");
+    return;
+  }
+
+  alert("Recurso adicionado com sucesso!");
+
+  fecharFormularioRecurso();
+  await carregarRecursos();
+}
+
+function fecharFormularioRecurso() {
+  const formulario = document.getElementById("formularioRecurso");
+
+  formulario.innerHTML = "";
+  formulario.style.display = "none";
+}
     
     function mostrarGerenciamento() {
       verificarPrazos();
