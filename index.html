@@ -437,6 +437,29 @@
       <div id="listaAvisos"></div>
     </section>
 
+    <!-- TELA DE RECURSOS -->
+<section id="telaRecursos" class="tela">
+
+  <button class="botao-principal" onclick="mostrarTela('sugestoes')">
+    💡 Sugestões
+  </button>
+
+  <button
+    id="botaoAdicionarRecurso"
+    class="botao-principal"
+    style="display:none;"
+    onclick="abrirFormularioRecurso()"
+  >
+    ➕ Adicionar recurso
+  </button>
+
+  <div id="formularioRecurso" class="formulario">
+  </div>
+
+  <div id="listaRecursos"></div>
+
+</section>
+
     <!-- TELA DE SUGESTÕES -->
 <section id="telaSugestoes" class="tela">
   <button class="botao-principal" onclick="abrirFormularioSugestao()">
@@ -528,10 +551,10 @@
     📢 Avisos
   </button>
 
-  <button id="navSugestoes" onclick="mostrarTela('sugestoes')">
-    💡 Sugestões
-  </button>
-
+ <button id="navRecursos" onclick="mostrarTela('recursos')">
+  📚 Recursos
+</button>
+  
   <button id="navAdicionar" style="display:none;" onclick="mostrarTela('adicionar')">
     ➕ Adicionar
   </button>
@@ -644,6 +667,13 @@ function carregarMembroAtual() {
 
   const navAdicionar = document.getElementById("navAdicionar");
   const telaAdicionar = document.getElementById("telaAdicionar");
+        const botaoAdicionarRecurso = document.getElementById("botaoAdicionarRecurso");
+
+  if (membroAtual.perfil === "admin") {
+    botaoAdicionarRecurso.style.display = "";
+  } else {
+    botaoAdicionarRecurso.style.display = "none";
+  }
 
   if (membroAtual.perfil === "admin") {
     navAdicionar.style.display = "";
@@ -1422,6 +1452,127 @@ document.getElementById("prazo").disabled = false;
     block: "start"
   });
 }
+
+    // CAREGAR RECURSOS //
+async function carregarRecursos() {
+  const lista = document.getElementById("listaRecursos");
+
+  lista.innerHTML = "<p>Carregando recursos...</p>";
+
+  const { data, error } = await supabaseClient.rpc(
+    "buscar_recursos_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id
+    }
+  );
+
+  if (error) {
+    console.error("Erro ao carregar recursos:", error);
+    lista.innerHTML = "<p>Não foi possível carregar os recursos.</p>";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    lista.innerHTML = "<p>Nenhum recurso disponível no momento.</p>";
+    return;
+  }
+
+  data.forEach(recurso => {
+    const card = document.createElement("div");
+    card.className = "recurso-card";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = recurso.titulo;
+
+    const descricao = document.createElement("p");
+    descricao.textContent = recurso.descricao;
+
+    card.appendChild(titulo);
+    card.appendChild(descricao);
+
+    if (recurso.prazo) {
+      const prazo = document.createElement("p");
+      const dataFormatada = new Date(
+        recurso.prazo + "T00:00:00"
+      ).toLocaleDateString("pt-BR");
+
+      prazo.textContent = "Disponível até: " + dataFormatada;
+      prazo.className = "recurso-prazo";
+      card.appendChild(prazo);
+    } else {
+      const permanente = document.createElement("p");
+      permanente.textContent = "Recurso permanente";
+      permanente.className = "recurso-prazo";
+      card.appendChild(permanente);
+    }
+
+    if (recurso.link) {
+      const link = document.createElement("a");
+      link.href = recurso.link;
+      link.textContent = "Acessar recurso";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
+    lista.appendChild(card);
+  });
+}
+
+    function abrirFormularioRecurso() {
+  const formulario = document.getElementById("formularioRecurso");
+
+  formulario.innerHTML = `
+    <div class="formulario-conteudo">
+      <h3>Adicionar recurso</h3>
+
+      <label for="recursoTitulo">Título</label>
+      <input
+        type="text"
+        id="recursoTitulo"
+        placeholder="Ex.: Horário de atendimento"
+      >
+
+      <label for="recursoDescricao">Descrição</label>
+      <textarea
+        id="recursoDescricao"
+        placeholder="Descreva o recurso..."
+      ></textarea>
+
+      <label for="recursoPrazo">Prazo</label>
+      <select id="recursoPrazo">
+        <option value="">Permanente</option>
+        <option value="data">Com prazo de validade</option>
+      </select>
+
+      <input
+        type="date"
+        id="recursoData"
+        style="display:none;"
+      >
+
+      <label for="recursoLink">Link (opcional)</label>
+      <input
+        type="url"
+        id="recursoLink"
+        placeholder="https://..."
+      >
+
+      <button onclick="salvarRecurso()">Salvar recurso</button>
+      <button onclick="fecharFormularioRecurso()">Cancelar</button>
+    </div>
+  `;
+
+  formulario.style.display = "block";
+
+  document.getElementById("recursoPrazo").addEventListener("change", function() {
+    document.getElementById("recursoData").style.display =
+      this.value === "data" ? "block" : "none";
+  });
+}
+
     
     function mostrarGerenciamento() {
       verificarPrazos();
@@ -1468,50 +1619,43 @@ document.getElementById("prazo").disabled = false;
 
     function mostrarTela(tela) {
   const avisosTela = document.getElementById("telaAvisos");
+  const recursosTela = document.getElementById("telaRecursos");
   const sugestoesTela = document.getElementById("telaSugestoes");
   const adicionarTela = document.getElementById("telaAdicionar");
 
   const navAvisos = document.getElementById("navAvisos");
-  const navSugestoes = document.getElementById("navSugestoes");
+  const navRecursos = document.getElementById("navRecursos");
   const navAdicionar = document.getElementById("navAdicionar");
 
-  // AVISOS
+  // Esconder todas as telas
+  avisosTela.classList.remove("ativa");
+  recursosTela.classList.remove("ativa");
+  sugestoesTela.classList.remove("ativa");
+  adicionarTela.classList.remove("ativa");
+
+  // Remover seleção da navegação
+  navAvisos.classList.remove("ativo");
+  navRecursos.classList.remove("ativo");
+  navAdicionar.classList.remove("ativo");
+
   if (tela === "avisos") {
-
     avisosTela.classList.add("ativa");
-    sugestoesTela.classList.remove("ativa");
-    adicionarTela.classList.remove("ativa");
-
     navAvisos.classList.add("ativo");
-    navSugestoes.classList.remove("ativo");
-    navAdicionar.classList.remove("ativo");
-
     mostrarAvisos();
 
-  // SUGESTÕES
+  } else if (tela === "recursos") {
+    recursosTela.classList.add("ativa");
+    navRecursos.classList.add("ativo");
+    carregarRecursos();
+
   } else if (tela === "sugestoes") {
-
-    avisosTela.classList.remove("ativa");
     sugestoesTela.classList.add("ativa");
-    adicionarTela.classList.remove("ativa");
-
-    navAvisos.classList.remove("ativo");
-    navSugestoes.classList.add("ativo");
-    navAdicionar.classList.remove("ativo");
-
+    navRecursos.classList.add("ativo");
     carregarSugestoes();
 
-  // ADICIONAR
-  } else {
-
-    avisosTela.classList.remove("ativa");
-    sugestoesTela.classList.remove("ativa");
+  } else if (tela === "adicionar") {
     adicionarTela.classList.add("ativa");
-
-    navAvisos.classList.remove("ativo");
-    navSugestoes.classList.remove("ativo");
     navAdicionar.classList.add("ativo");
-
     mostrarGerenciamento();
   }
 
@@ -1520,24 +1664,6 @@ document.getElementById("prazo").disabled = false;
     behavior: "smooth"
   });
 }
-    
-    // Primeira renderização: busca os avisos no Supabase.
-    const membroSalvo = carregarMembroAtual();
-
-if (membroSalvo) {
-  iniciarAplicativo();
-}
-
-    // Verifica prazos automaticamente enquanto a página estiver aberta.
-    setInterval(() => {
-      carregarAvisos();
-    }, 60000);
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("service-worker.js")
-          .catch(err => console.log("Service Worker:", err));
-      });
-    }
   </script>
 </body>
 </html>
