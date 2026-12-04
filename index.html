@@ -1454,6 +1454,7 @@ document.getElementById("prazo").disabled = false;
 }
 
     // CAREGAR RECURSOS //
+
 async function carregarRecursos() {
   const lista = document.getElementById("listaRecursos");
 
@@ -1517,8 +1518,160 @@ async function carregarRecursos() {
       card.appendChild(link);
     }
 
+    // Controles exclusivos dos administradores
+    if (membroAtual.perfil === "admin") {
+      const controles = document.createElement("div");
+      controles.className = "recurso-controles";
+
+      const botaoEditar = document.createElement("button");
+      botaoEditar.textContent = "Editar";
+      botaoEditar.onclick = () => editarRecurso(recurso);
+
+      const botaoExcluir = document.createElement("button");
+      botaoExcluir.textContent = "Excluir";
+      botaoExcluir.onclick = () => excluirRecurso(recurso.id);
+
+      controles.appendChild(botaoEditar);
+      controles.appendChild(botaoExcluir);
+      card.appendChild(controles);
+    }
+
     lista.appendChild(card);
   });
+}
+
+    function editarRecurso(recurso) {
+  const formulario = document.getElementById("formularioRecurso");
+
+  const temPrazo = recurso.prazo !== null;
+
+  formulario.innerHTML = `
+    <div class="formulario-conteudo">
+      <h3>Editar recurso</h3>
+
+      <label for="recursoTitulo">Título</label>
+      <input
+        type="text"
+        id="recursoTitulo"
+        value="${recurso.titulo.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"
+      >
+
+      <label for="recursoDescricao">Descrição</label>
+      <textarea id="recursoDescricao">${recurso.descricao.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</textarea>
+
+      <label for="recursoPrazo">Prazo</label>
+      <select id="recursoPrazo">
+        <option value="" ${!temPrazo ? "selected" : ""}>Permanente</option>
+        <option value="data" ${temPrazo ? "selected" : ""}>Com prazo de validade</option>
+      </select>
+
+      <input
+        type="date"
+        id="recursoData"
+        value="${recurso.prazo || ""}"
+        style="display:${temPrazo ? "block" : "none"};"
+      >
+
+      <label for="recursoLink">Link (opcional)</label>
+      <input
+        type="url"
+        id="recursoLink"
+        value="${(recurso.link || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"
+      >
+
+      <button onclick="atualizarRecurso('${recurso.id}')">
+        Salvar alterações
+      </button>
+
+      <button onclick="fecharFormularioRecurso()">
+        Cancelar
+      </button>
+    </div>
+  `;
+
+  formulario.style.display = "block";
+
+  document.getElementById("recursoPrazo").addEventListener("change", function() {
+    document.getElementById("recursoData").style.display =
+      this.value === "data" ? "block" : "none";
+  });
+
+  formulario.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+    async function atualizarRecurso(recursoId) {
+  const titulo = document.getElementById("recursoTitulo").value.trim();
+  const descricao = document.getElementById("recursoDescricao").value.trim();
+  const tipoPrazo = document.getElementById("recursoPrazo").value;
+  const dataPrazo = document.getElementById("recursoData").value;
+  const link = document.getElementById("recursoLink").value.trim();
+
+  if (!titulo || !descricao) {
+    alert("Preencha o título e a descrição.");
+    return;
+  }
+
+  if (tipoPrazo === "data" && !dataPrazo) {
+    alert("Selecione uma data para o prazo.");
+    return;
+  }
+
+  const prazo = tipoPrazo === "data" ? dataPrazo : null;
+
+  const { data, error } = await supabaseClient.rpc(
+    "editar_recurso_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id,
+      p_recurso_id: recursoId,
+      p_titulo: titulo,
+      p_descricao: descricao,
+      p_prazo: prazo,
+      p_link: link || null
+    }
+  );
+
+  if (error) {
+    console.error("Erro ao editar recurso:", error);
+    alert("Não foi possível atualizar o recurso.");
+    return;
+  }
+
+  alert("Recurso atualizado com sucesso!");
+
+  fecharFormularioRecurso();
+  await carregarRecursos();
+}
+
+    async function excluirRecurso(recursoId) {
+  const confirmar = confirm(
+    "Tem certeza de que deseja excluir este recurso? Essa ação não poderá ser desfeita."
+  );
+
+  if (!confirmar) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    "excluir_recurso_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id,
+      p_recurso_id: recursoId
+    }
+  );
+
+  if (error) {
+    console.error("Erro ao excluir recurso:", error);
+    alert("Não foi possível excluir o recurso.");
+    return;
+  }
+
+  alert("Recurso excluído com sucesso!");
+
+  fecharFormularioRecurso();
+  await carregarRecursos();
 }
 
     function abrirFormularioRecurso() {
