@@ -531,6 +531,19 @@
   cursor: pointer;
 }
 
+    /* Bordas dos avisos próximos do prazo */
+
+.prazo-alerta-prova {
+  border: 2px solid #e74c3c;
+}
+
+.prazo-alerta-tarefa {
+  border: 2px solid #e6b422;
+}
+
+.prazo-alerta-aviso {
+  border: 2px solid #2db875;
+}
     
   </style>
 </head>
@@ -963,7 +976,9 @@ const passados = [];
     const card = document.createElement("div");
 
     card.className =
-      `card ${aviso.tipo} ${aviso.concluida ? "concluida" : ""} ${alerta ? "prazo-alerta" : ""}`;
+  `card ${aviso.tipo} ${aviso.concluida ? "concluida" : ""} ${
+    alerta ? `prazo-alerta prazo-alerta-${aviso.tipo}` : ""
+  }`;
 
     const botao = aviso.tipo === "tarefa"
       ? `
