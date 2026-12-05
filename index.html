@@ -992,8 +992,14 @@ const passados = [];
   });
 
   function criarCard(aviso, alerta = false, passado = false) {
-    const info = infoTipo(aviso.tipo);
+   const info = infoTipo(aviso.tipo);
 
+const nomeTitulo = aviso.tipo === "aviso"
+  ? "Aviso"
+  : `${aviso.tipo === "tarefa" ? "Tarefa" : "Prova"} de ${
+      escaparHTML(aviso.materia || "Matéria não informada")
+    }`;
+    
     const card = document.createElement("div");
 
     card.className =
@@ -1014,7 +1020,7 @@ const passados = [];
       <button class="card-cabecalho" onclick="abrirCard(this)">
         <span class="titulo-tipo">
           <span>${info.icone}</span>
-          <span>${info.nome}</span>
+         <span>${nomeTitulo}</span>
         </span>
         <span class="seta">⌄</span>
       </button>
