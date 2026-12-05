@@ -664,53 +664,64 @@
         ➕ Avisar
       </button>
 
-      <div id="formulario" class="formulario">
-        <div id="modoEdicao" class="modo-edicao" style="display:none;">
-          ✏️ Editando aviso
-        </div>
+     
+<div id="formulario" class="formulario">
+  <div id="modoEdicao" class="modo-edicao" style="display:none;">
+    ✏️ Editando aviso
+  </div>
 
-        <label for="tipo">Tipo</label>
-        <select id="tipo">
-          <option value="aviso">📢 Aviso</option>
-          <option value="tarefa">📝 Tarefa de casa</option>
-          <option value="prova">🧪 Prova</option>
-        </select>
+  <label for="tipo">Tipo</label>
+  <select id="tipo" onchange="atualizarCampoMateria()">
+    <option value="aviso">📢 Aviso</option>
+    <option value="tarefa">📝 Tarefa de casa</option>
+    <option value="prova">🧪 Prova</option>
+  </select>
 
-        <label for="texto">Mensagem</label>
-<textarea id="texto" placeholder="Digite o aviso..."></textarea>
+  <div id="campoMateria" style="display:none;">
+    <label for="materia">Matéria</label>
+    <input
+      type="text"
+      id="materia"
+      placeholder="Ex.: Matemática, Física, Automação..."
+    >
+  </div>
 
-<label for="link">Link (opcional)</label>
-<input
-  type="url"
-  id="link"
-  placeholder="Cole o link da atividade no Classroom..."
->
+  <label for="texto">Mensagem</label>
+  <textarea id="texto" placeholder="Digite o aviso..."></textarea>
 
-<label for="prazo">Data de encerramento</label>
-<input type="date" id="prazo">
-
-       <div style="margin-top: 12px;">
+  <label for="link">Link (opcional)</label>
   <input
-    type="checkbox"
-    id="permanente"
-    onchange="
-      document.getElementById('prazo').disabled = this.checked;
-      if (this.checked) document.getElementById('prazo').value = '';
-    "
+    type="url"
+    id="link"
+    placeholder="Cole o link da atividade no Classroom..."
   >
-  <label for="permanente">Manter aviso permanentemente</label>
+
+  <label for="prazo">Data de encerramento</label>
+  <input type="date" id="prazo">
+
+  <div style="margin-top: 12px;">
+    <input
+      type="checkbox"
+      id="permanente"
+      onchange="
+        document.getElementById('prazo').disabled = this.checked;
+        if (this.checked) document.getElementById('prazo').value = '';
+      "
+    >
+    <label for="permanente">Manter aviso permanentemente</label>
+  </div>
+
+  <div class="acoes-form">
+    <button class="cancelar" onclick="cancelarFormulario()">Cancelar</button>
+    <button class="salvar" onclick="salvarAviso()">Salvar</button>
+  </div>
 </div>
 
-        <div class="acoes-form">
-          <button class="cancelar" onclick="cancelarFormulario()">Cancelar</button>
-          <button class="salvar" onclick="salvarAviso()">Salvar</button>
-        </div>
-      </div>
+<div class="gerenciar-titulo">🗂️ Gerenciar avisos</div>
+<div id="listaGerenciamento"></div>
+</section>
+</main>
 
-      <div class="gerenciar-titulo">🗂️ Gerenciar avisos</div>
-      <div id="listaGerenciamento"></div>
-    </section>
-  </main>
 
 <nav>
   <button id="navAvisos" class="ativo" onclick="mostrarTela('avisos')">
@@ -1118,6 +1129,16 @@ if (passados.length > 0) {
       card.classList.toggle("aberto");
     }
 
+function atualizarCampoMateria() {
+  const tipo = document.getElementById("tipo").value;
+  const campo = document.getElementById("campoMateria");
+
+  campo.style.display =
+    tipo === "tarefa" || tipo === "prova"
+      ? "block"
+      : "none";
+}
+    
     function abrirFormulario() {
       idEmEdicao = null;
       document.getElementById("modoEdicao").style.display = "none";
