@@ -1873,6 +1873,22 @@ function fecharFormularioRecurso() {
     behavior: "smooth"
   });
 }
+
+    
+function restaurarSessao() {
+  const membroSalvo = carregarMembroAtual();
+
+  if (membroSalvo) {
+    iniciarAplicativo();
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", restaurarSessao);
+} else {
+  restaurarSessao();
+}
+
   </script>
 </body>
 </html>
