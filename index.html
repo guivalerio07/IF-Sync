@@ -997,6 +997,12 @@ const passados = [];
   function criarCard(aviso, alerta = false, passado = false) {
    const info = infoTipo(aviso.tipo);
 
+    const agora = new Date();
+const hoje = 
+  `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+
+const prazoJaPassou = passado || (aviso.prazo && aviso.prazo < hoje);
+
 const nomeTitulo = aviso.tipo === "aviso"
   ? "Aviso"
   : `${aviso.tipo === "tarefa" ? "Tarefa" : "Prova"} de ${
@@ -1036,10 +1042,10 @@ const nomeTitulo = aviso.tipo === "aviso"
      
 <div class="prazo">
   ${aviso.prazo
-    ? `${passado
-        ? "Encerrou em:"
-        : "Encerra em:"
-      } <strong>${formatarData(aviso.prazo)}</strong>`
+    ? `${prazoJaPassou
+  ? "Encerrou em:"
+  : "Encerra em:"
+} <strong>${formatarData(aviso.prazo)}</strong>`
     : `<strong>Permanente</strong>`
   }
 </div>
