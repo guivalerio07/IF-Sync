@@ -877,31 +877,33 @@ function carregarMembroAtual() {
 
   carregarAvisos();
 }
-   async function carregarAvisos() {
+  
+async function carregarAvisos() {
   const { data, error } = await supabaseClient
-    .from("Avisos")
-.select("id, tipo, texto, materia, prazo, link, created_at, autor_id")
-    .order("created_at", { ascending: false });
+    .rpc("buscar_avisos_if_sync", {
+      p_membro_id: membroAtual.membro_id
+    });
 
-if (error) {
-  console.error("Erro ao carregar avisos do Supabase:", error);
+  if (error) {
+    console.error("Erro ao carregar avisos do Supabase:", error);
 
-  avisos = [];
+    avisos = [];
 
-  mostrarAvisos();
-  mostrarGerenciamento();
+    mostrarAvisos();
+    mostrarGerenciamento();
 
-  return;
-}
+    return;
+  }
+
   avisos = data || [];
 
   // Descobrir quais avisos este membro concluiu
   if (membroAtual) {
-   const { data: conclusoes, error: erroConclusoes } =
-  await supabaseClient
-    .rpc("buscar_conclusoes_if_sync", {
-      p_membro_id: membroAtual.membro_id
-    });
+    const { data: conclusoes, error: erroConclusoes } =
+      await supabaseClient
+        .rpc("buscar_conclusoes_if_sync", {
+          p_membro_id: membroAtual.membro_id
+        });
 
     if (erroConclusoes) {
       console.error(
@@ -923,6 +925,7 @@ if (error) {
   mostrarAvisos();
   mostrarGerenciamento();
 }
+
 
     function gerarId() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2);
