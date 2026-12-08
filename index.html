@@ -663,10 +663,6 @@ font-family: 'Montserrat', sans-serif;
     </div>
   </div>
 
-  <div class="gerenciar-titulo">
-    💡 Minhas sugestões
-  </div>
-
   <h3 id="tituloSugestoes">Minhas sugestões</h3>
   
   <div id="listaSugestoes"></div>
@@ -1551,8 +1547,8 @@ async function carregarSugestoes() {
 
   if (titulo) {
     titulo.textContent = ehAdmin
-      ? "Sugestões recebidas"
-      : "Minhas sugestões";
+      ? "📧 Sugestões recebidas"
+      : "💡 Minhas sugestões";
   }
 
   if (sugestoes.length === 0) {
