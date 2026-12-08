@@ -737,9 +737,6 @@
     ➕ Adicionar
   </button>
 
-  <button id="navTestePush" onclick="ativarNotificacoes()">
-  🔔 Testar notificações
-</button>
 </nav>
 
   <!-- Supabase -->
@@ -2119,58 +2116,6 @@ async function registrarServiceWorker() {
     console.log("Service Worker registrado:", registro.scope);
   } catch (erro) {
     console.error("Erro ao registrar Service Worker:", erro);
-  }
-}
-
-    const VAPID_PUBLIC_KEY = "BOocuArps4jkSwrPncYFGCMD8oYfiVCjTOKjSOdg3WFa2tIxUs7riAgcKuXI7CqSaq8SnuOrX_w_xJJ95OxVtgE";
-
-function converterChaveVAPID(chave) {
-  const padding = "=".repeat((4 - chave.length % 4) % 4);
-  const base64 = (chave + padding)
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-
-  const rawData = window.atob(base64);
-  return Uint8Array.from(rawData, (c) => c.charCodeAt(0));
-}
-    
-   async function ativarNotificacoes() {
-  try {
-    if (!("Notification" in window) ||
-        !("serviceWorker" in navigator) ||
-        !("PushManager" in window)) {
-      alert("Seu navegador não suporta notificações Push.");
-      return;
-    }
-
-    const permissao = await Notification.requestPermission();
-
-    if (permissao !== "granted") {
-      alert("Permissão para notificações não concedida.");
-      return;
-    }
-
-    const registro = await navigator.serviceWorker.ready;
-
-    let assinatura = await registro.pushManager.getSubscription();
-
-    if (!assinatura) {
-      assinatura = await registro.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: converterChaveVAPID(VAPID_PUBLIC_KEY)
-      });
-    }
-
-    console.log(
-      "ASSINATURA PUSH:",
-      JSON.stringify(assinatura.toJSON())
-    );
-
-    alert("Assinatura Push criada com sucesso! Confira o Console.");
-
-  } catch (erro) {
-    console.error("Erro ao ativar notificações:", erro);
-    alert("Erro ao ativar notificações. Confira o Console.");
   }
 }
 
