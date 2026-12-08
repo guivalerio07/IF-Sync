@@ -667,6 +667,8 @@ font-family: 'Montserrat', sans-serif;
     💡 Minhas sugestões
   </div>
 
+  <h3 id="tituloSugestoes">Minhas sugestões</h3>
+  
   <div id="listaSugestoes"></div>
 </section>
 
@@ -1508,6 +1510,7 @@ async function enviarSugestao() {
 // CARREGAR SUGESTÕES
 // ===============================
 
+
 async function carregarSugestoes() {
   if (!membroAtual) return;
 
@@ -1519,10 +1522,12 @@ async function carregarSugestoes() {
     </div>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("Sugestões")
-    .select("id, texto, status, created_at, autor_id, aviso_id")
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabaseClient.rpc(
+    "buscar_sugestoes_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id
+    }
+  );
 
   if (error) {
     console.error("Erro ao carregar sugestões:", error);
@@ -1536,15 +1541,29 @@ async function carregarSugestoes() {
     return;
   }
 
-const sugestoes = (data || []).filter(
-  sugestao => sugestao.status === "pendente"
-);
+  const sugestoes = data || [];
+
+  const ehAdmin =
+    membroAtual.perfil === "admin" &&
+    membroAtual.funcao_admin;
+
+  const titulo = document.getElementById("tituloSugestoes");
+
+  if (titulo) {
+    titulo.textContent = ehAdmin
+      ? "Sugestões recebidas"
+      : "Minhas sugestões";
+  }
 
   if (sugestoes.length === 0) {
     container.innerHTML = `
       <div class="vazio">
         <strong>Nenhuma sugestão ainda.</strong><br>
-        As sugestões enviadas aparecerão aqui.
+        ${
+          ehAdmin
+            ? "As sugestões enviadas pela turma aparecerão aqui."
+            : "As sugestões enviadas por você aparecerão aqui."
+        }
       </div>
     `;
     return;
@@ -1569,39 +1588,38 @@ const sugestoes = (data || []).filter(
       statusClasse = "rejeitada";
     }
 
-let botoes = "";
+    let botoes = "";
 
-if (
-  membroAtual.perfil === "admin" &&
-  membroAtual.funcao_admin &&
-  sugestao.status === "pendente"
-) {
-  botoes = `
-    <div class="botoes-gerenciar">
-      <button class="editar"
-              onclick="aprovarSugestao('${sugestao.id}')">
-        ✅ Aprovar
-      </button>
+    if (
+      ehAdmin &&
+      sugestao.status === "pendente"
+    ) {
+      botoes = `
+        <div class="botoes-gerenciar">
+          <button class="editar"
+                  onclick="aprovarSugestao('${sugestao.id}')">
+            ✅ Aprovar
+          </button>
 
-      <button class="excluir"
-              onclick="rejeitarSugestao('${sugestao.id}')">
-        ❌ Rejeitar
-      </button>
-    </div>
-  `;
-}
+          <button class="excluir"
+                  onclick="rejeitarSugestao('${sugestao.id}')">
+            ❌ Rejeitar
+          </button>
+        </div>
+      `;
+    }
 
-item.innerHTML = `
-  <strong>💡 Sugestão</strong>
+    item.innerHTML = `
+      <strong>💡 Sugestão</strong>
 
-  <div>${escaparHTML(sugestao.texto)}</div>
+      <div>${escaparHTML(sugestao.texto)}</div>
 
-  <small class="${statusClasse}">
-    ${statusTexto}
-  </small>
+      <small class="${statusClasse}">
+        ${statusTexto}
+      </small>
 
-  ${botoes}
-`;
+      ${botoes}
+    `;
 
     container.appendChild(item);
   });
