@@ -568,6 +568,94 @@ font-family: 'Montserrat', sans-serif;
   background: #DDF5EC;
 }
     
+/* =========================
+   SEÇÕES RECOLHÍVEIS
+========================= */
+
+.secao-avisos {
+  background: white;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+
+.secao-avisos-cabecalho {
+  width: 100%;
+  border: none;
+  background: white;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.secao-avisos-cabecalho:hover {
+  background: #fafafa;
+}
+
+.secao-avisos-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.secao-avisos-direita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.secao-avisos-contador {
+  min-width: 27px;
+  height: 27px;
+  padding: 0 7px;
+  border-radius: 50px;
+  background: #e8f8ef;
+  color: #236342;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.secao-avisos-seta {
+  font-size: 20px;
+  transition: transform .2s;
+}
+
+.secao-avisos.aberta .secao-avisos-seta {
+  transform: rotate(180deg);
+}
+
+.secao-avisos-conteudo {
+  display: none;
+  background: white;
+  padding: 0 16px 16px;
+}
+
+.secao-avisos.aberta .secao-avisos-conteudo {
+  display: block;
+}
+
+.secao-avisos-conteudo .card {
+  margin-bottom: 10px;
+}
+
+.secao-avisos-vazia {
+  padding: 14px 4px 8px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+    
   </style>
 </head>
 
@@ -1008,7 +1096,7 @@ const passados = [];
 }
   });
 
-  function criarCard(aviso, alerta = false, passado = false) {
+  function criarCard(aviso, alerta = false, passado = false, destino = container) {
    const info = infoTipo(aviso.tipo);
 
     const agora = new Date();
@@ -1089,68 +1177,102 @@ const nomeTitulo = aviso.tipo === "aviso"
       }
     }
 
-    container.appendChild(card);
+    destino.appendChild(card);
+  }
+
+ 
+  // =========================
+  // CRIAR SEÇÕES RECOLHÍVEIS
+  // =========================
+
+  function criarSecao(titulo, classe, lista, renderizar) {
+    const secao = document.createElement("section");
+    secao.className = `secao-avisos ${classe}`;
+
+    const cabecalho = document.createElement("button");
+    cabecalho.type = "button";
+    cabecalho.className = "secao-avisos-cabecalho";
+    cabecalho.setAttribute("aria-expanded", "false");
+
+    cabecalho.innerHTML = `
+      <span class="secao-avisos-titulo">${titulo}</span>
+
+      <span class="secao-avisos-direita">
+        <span class="secao-avisos-contador">${lista.length}</span>
+        <span class="secao-avisos-seta">⌄</span>
+      </span>
+    `;
+
+    const conteudo = document.createElement("div");
+    conteudo.className = "secao-avisos-conteudo";
+
+    if (lista.length === 0) {
+      conteudo.innerHTML = `
+        <div class="secao-avisos-vazia">
+          Nenhum aviso nesta categoria.
+        </div>
+      `;
+    } else {
+      lista.forEach(aviso => {
+        renderizar(aviso, conteudo);
+      });
+    }
+
+    cabecalho.addEventListener("click", () => {
+      const aberta = secao.classList.toggle("aberta");
+      cabecalho.setAttribute("aria-expanded", String(aberta));
+    });
+
+    secao.appendChild(cabecalho);
+    secao.appendChild(conteudo);
+
+    container.appendChild(secao);
   }
 
   // =========================
   // PRÓXIMOS DO PRAZO
   // =========================
 
-  if (proximos.length > 0) {
-    const titulo = document.createElement("div");
-    titulo.className = "titulo-proximos-prazo";
-    titulo.innerHTML = "⚠️ Próximos do prazo";
-    container.appendChild(titulo);
-
-    proximos.forEach(aviso => {
-      criarCard(aviso, true);
-    });
-  }
+  criarSecao(
+    "⚠️ Próximos do prazo",
+    "secao-proximos",
+    proximos,
+    (aviso, destino) => criarCard(aviso, true, false, destino)
+  );
 
   // =========================
-  // AVISOS NORMAIS
+  // AVISOS
   // =========================
 
-  if (normais.length > 0) {
-    const titulo = document.createElement("div");
-    titulo.className = "titulo-avisos";
-    titulo.innerHTML = "📢 Avisos";
-    container.appendChild(titulo);
+  criarSecao(
+    "📢 Avisos",
+    "secao-normais",
+    normais,
+    (aviso, destino) => criarCard(aviso, false, false, destino)
+  );
 
-    normais.forEach(aviso => {
-      criarCard(aviso);
-    });
-  }
+  // =========================
+  // PASSADOS DO PRAZO
+  // =========================
 
-   // =========================
-// PASSADOS DO PRAZO
-// =========================
-
-if (passados.length > 0) {
-  const titulo = document.createElement("div");
-  titulo.className = "titulo-passados-prazo";
-  titulo.innerHTML = "🔴 Passados do prazo";
-  container.appendChild(titulo);
-
-  passados.forEach(aviso => {
-    criarCard(aviso, false, true);
-  });
-}
+  criarSecao(
+    "⏰ Prazo vencido",
+    "secao-passados",
+    passados,
+    (aviso, destino) => criarCard(aviso, false, true, destino)
+  );
 
   // =========================
   // CONCLUÍDAS
   // =========================
 
-  if (concluidas.length > 0) {
-    const titulo = document.createElement("div");
-    titulo.className = "titulo-concluidas";
-    titulo.innerHTML = "✅ Concluídas";
-    container.appendChild(titulo);
+  criarSecao(
+    "✅ Concluídas",
+    "secao-concluidas",
+    concluidas,
+    (aviso, destino) => criarCard(aviso, false, false, destino)
+  );
 
-    concluidas.forEach(aviso => {
-      criarCard(aviso);
-    });
-  }
 }
 
     function abrirCard(botao) {
