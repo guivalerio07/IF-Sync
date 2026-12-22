@@ -868,7 +868,7 @@ font-family: 'Montserrat', sans-serif;
 
     let avisos = [];
     let idEmEdicao = null;
-
+    let categoriaAvisosAberta = null;
     let membroAtual = null;
 
 function salvarMembroAtual(membro) {
@@ -1222,6 +1222,7 @@ const nomeTitulo = aviso.tipo === "aviso"
 // =========================
 
 function abrirCategoriaAvisos(titulo, lista, renderizar) {
+  categoriaAvisosAberta = titulo;
   const tela = document.getElementById("listaCategoriaAvisos");
   const tituloTela = document.getElementById("tituloCategoriaAvisos");
 
@@ -1320,6 +1321,50 @@ criarCategoria(
   concluidas,
   (aviso, destino) => criarCard(aviso, false, false, destino)
 );
+
+   // Atualizar a categoria aberta, caso a tela esteja visível
+const telaCategoria = document.getElementById("telaCategoriaAvisos");
+
+if (
+  telaCategoria.classList.contains("ativa") &&
+  categoriaAvisosAberta
+) {
+  const categoriasAtualizadas = {
+    "⚠️ Próximos do prazo": {
+      lista: proximos,
+      renderizar: (aviso, destino) =>
+        criarCard(aviso, true, false, destino)
+    },
+
+    "📢 Avisos": {
+      lista: normais,
+      renderizar: (aviso, destino) =>
+        criarCard(aviso, false, false, destino)
+    },
+
+    "⏰ Prazo vencido": {
+      lista: passados,
+      renderizar: (aviso, destino) =>
+        criarCard(aviso, false, true, destino)
+    },
+
+    "✅ Concluídas": {
+      lista: concluidas,
+      renderizar: (aviso, destino) =>
+        criarCard(aviso, false, false, destino)
+    }
+  };
+
+  const categoria = categoriasAtualizadas[categoriaAvisosAberta];
+
+  if (categoria) {
+    abrirCategoriaAvisos(
+      categoriaAvisosAberta,
+      categoria.lista,
+      categoria.renderizar
+    );
+  }
+}
 
 } // FECHAMENTO DE mostrarAvisos.
 
