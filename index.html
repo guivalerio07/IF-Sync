@@ -76,9 +76,10 @@ font-family: 'Montserrat', sans-serif;
     }
 
     main {
-      width: min(700px, 92%);
-      margin: 22px auto 120px;
-    }
+  width: min(700px, 92%);
+  margin: 22px auto 0;
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
 
     .tela { display: none; }
     .tela.ativa { display: block; }
@@ -979,6 +980,13 @@ function carregarMembroAtual() {
 }
   
 async function carregarAvisos() {
+
+  const telaCategoria = document.getElementById("telaCategoriaAvisos");
+
+const categoriaEstavaAberta = telaCategoria.classList.contains("ativa");
+
+const tituloCategoriaAtual = document.getElementById("tituloCategoriaAvisos").textContent;
+  
   const { data, error } = await supabaseClient
     .rpc("buscar_avisos_if_sync", {
       p_membro_id: membroAtual.membro_id
@@ -989,8 +997,23 @@ async function carregarAvisos() {
 
     avisos = [];
 
-    mostrarAvisos();
-    mostrarGerenciamento();
+   mostrarAvisos();
+mostrarGerenciamento();
+
+// Atualizar a categoria que estava aberta
+if (categoriaEstavaAberta) {
+  const categorias = document.querySelectorAll(
+    "#listaAvisos .secao-avisos-cabecalho"
+  );
+
+  categorias.forEach(botao => {
+    const titulo = botao.querySelector(".secao-avisos-titulo");
+
+    if (titulo && titulo.textContent === tituloCategoriaAtual) {
+      botao.click();
+    }
+  });
+}
 
     return;
   }
