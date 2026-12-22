@@ -696,6 +696,19 @@ font-family: 'Montserrat', sans-serif;
       <div id="listaAvisos"></div>
     </section>
 
+    <!-- TELA DE CATEGORIA DOS AVISOS -->
+<section id="telaCategoriaAvisos" class="tela">
+
+  <button class="botao-retornar" onclick="mostrarTela('avisos')">
+    ← Retornar
+  </button>
+
+  <h3 id="tituloCategoriaAvisos"></h3>
+
+  <div id="listaCategoriaAvisos"></div>
+
+</section>
+
     <!-- TELA DE RECURSOS -->
 <section id="telaRecursos" class="tela">
 
@@ -1181,99 +1194,111 @@ const nomeTitulo = aviso.tipo === "aviso"
   }
 
  
-  // =========================
-  // CRIAR SEÇÕES RECOLHÍVEIS
-  // =========================
+ // =========================
+// CATEGORIAS DE AVISOS
+// =========================
 
-  function criarSecao(titulo, classe, lista, renderizar) {
-    const secao = document.createElement("section");
-    secao.className = `secao-avisos ${classe}`;
+function abrirCategoriaAvisos(titulo, lista, renderizar) {
+  const tela = document.getElementById("listaCategoriaAvisos");
+  const tituloTela = document.getElementById("tituloCategoriaAvisos");
 
-    const cabecalho = document.createElement("button");
-    cabecalho.type = "button";
-    cabecalho.className = "secao-avisos-cabecalho";
-    cabecalho.setAttribute("aria-expanded", "false");
+  tituloTela.textContent = titulo;
+  tela.innerHTML = "";
 
-    cabecalho.innerHTML = `
-      <span class="secao-avisos-titulo">${titulo}</span>
+  if (lista.length === 0) {
+    const mensagensVazias = {
+      "⚠️ Próximos do prazo": "Não há avisos próximos do prazo.",
+      "📢 Avisos": "Não há avisos longe do prazo.",
+      "⏰ Prazo vencido": "Não há avisos com prazo vencido.",
+      "✅ Concluídas": "Não há tarefas concluídas."
+    };
 
-      <span class="secao-avisos-direita">
-        <span class="secao-avisos-contador">${lista.length}</span>
-        <span class="secao-avisos-seta">⌄</span>
-      </span>
+    tela.innerHTML = `
+      <div class="secao-avisos-vazia">
+        ${mensagensVazias[titulo]}
+      </div>
     `;
-
-    const conteudo = document.createElement("div");
-    conteudo.className = "secao-avisos-conteudo";
-
-    if (lista.length === 0) {
-      conteudo.innerHTML = `
-        <div class="secao-avisos-vazia">
-          Nenhum aviso nesta categoria.
-        </div>
-      `;
-    } else {
-      lista.forEach(aviso => {
-        renderizar(aviso, conteudo);
-      });
-    }
-
-    cabecalho.addEventListener("click", () => {
-      const aberta = secao.classList.toggle("aberta");
-      cabecalho.setAttribute("aria-expanded", String(aberta));
-    });
-
-    secao.appendChild(cabecalho);
-    secao.appendChild(conteudo);
-
-    container.appendChild(secao);
+  } else {
+    lista.forEach(aviso => renderizar(aviso, tela));
   }
 
-  // =========================
-  // PRÓXIMOS DO PRAZO
-  // =========================
-
-  criarSecao(
-    "⚠️ Próximos do prazo",
-    "secao-proximos",
-    proximos,
-    (aviso, destino) => criarCard(aviso, true, false, destino)
-  );
-
-  // =========================
-  // AVISOS
-  // =========================
-
-  criarSecao(
-    "📢 Avisos",
-    "secao-normais",
-    normais,
-    (aviso, destino) => criarCard(aviso, false, false, destino)
-  );
-
-  // =========================
-  // PASSADOS DO PRAZO
-  // =========================
-
-  criarSecao(
-    "⏰ Prazo vencido",
-    "secao-passados",
-    passados,
-    (aviso, destino) => criarCard(aviso, false, true, destino)
-  );
-
-  // =========================
-  // CONCLUÍDAS
-  // =========================
-
-  criarSecao(
-    "✅ Concluídas",
-    "secao-concluidas",
-    concluidas,
-    (aviso, destino) => criarCard(aviso, false, false, destino)
-  );
-
+  mostrarTela("categoriaAvisos");
 }
+
+// =========================
+// MENU DE CATEGORIAS
+// =========================
+
+function criarCategoria(titulo, classe, lista, renderizar) {
+  const secao = document.createElement("section");
+  secao.className = `secao-avisos ${classe}`;
+
+  const cabecalho = document.createElement("button");
+  cabecalho.type = "button";
+  cabecalho.className = "secao-avisos-cabecalho";
+
+  cabecalho.innerHTML = `
+    <span class="secao-avisos-titulo">${titulo}</span>
+
+    <span class="secao-avisos-direita">
+      <span class="secao-avisos-contador">${lista.length}</span>
+      <span class="secao-avisos-seta">›</span>
+    </span>
+  `;
+
+  cabecalho.addEventListener("click", () => {
+    abrirCategoriaAvisos(titulo, lista, renderizar);
+  });
+
+  secao.appendChild(cabecalho);
+  container.appendChild(secao);
+}
+
+// =========================
+// PRÓXIMOS DO PRAZO
+// =========================
+
+criarCategoria(
+  "⚠️ Próximos do prazo",
+  "secao-proximos",
+  proximos,
+  (aviso, destino) => criarCard(aviso, true, false, destino)
+);
+
+// =========================
+// AVISOS
+// =========================
+
+criarCategoria(
+  "📢 Avisos",
+  "secao-normais",
+  normais,
+  (aviso, destino) => criarCard(aviso, false, false, destino)
+);
+
+// =========================
+// PRAZO VENCIDO
+// =========================
+
+criarCategoria(
+  "⏰ Prazo vencido",
+  "secao-passados",
+  passados,
+  (aviso, destino) => criarCard(aviso, false, true, destino)
+);
+
+// =========================
+// CONCLUÍDAS
+// =========================
+
+criarCategoria(
+  "✅ Concluídas",
+  "secao-concluidas",
+  concluidas,
+  (aviso, destino) => criarCard(aviso, false, false, destino)
+);
+
+} // FECHAMENTO DE mostrarAvisos.
 
     function abrirCard(botao) {
       const card = botao.closest(".card");
@@ -2196,6 +2221,7 @@ function fecharFormularioRecurso() {
 
     function mostrarTela(tela) {
   const avisosTela = document.getElementById("telaAvisos");
+  const categoriaAvisosTela = document.getElementById("telaCategoriaAvisos");
   const recursosTela = document.getElementById("telaRecursos");
   const sugestoesTela = document.getElementById("telaSugestoes");
   const adicionarTela = document.getElementById("telaAdicionar");
@@ -2206,6 +2232,7 @@ function fecharFormularioRecurso() {
 
   // Esconder todas as telas
   avisosTela.classList.remove("ativa");
+  categoriaAvisosTela.classList.remove("ativa");
   recursosTela.classList.remove("ativa");
   sugestoesTela.classList.remove("ativa");
   adicionarTela.classList.remove("ativa");
@@ -2220,6 +2247,10 @@ function fecharFormularioRecurso() {
     navAvisos.classList.add("ativo");
     mostrarAvisos();
 
+  } else if (tela === "categoriaAvisos") {
+  categoriaAvisosTela.classList.add("ativa");
+  navAvisos.classList.add("ativo");
+    
   } else if (tela === "recursos") {
     recursosTela.classList.add("ativa");
     navRecursos.classList.add("ativo");
