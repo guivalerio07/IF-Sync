@@ -1236,9 +1236,9 @@ function abrirCategoriaAvisos(titulo, lista, renderizar) {
   if (lista.length === 0) {
     const mensagensVazias = {
       "⚠️ Próximos do prazo": "Não há avisos próximos do prazo.",
-      "📢 Avisos": "Não há avisos longe do prazo.",
+      "📢 Avisos longe do prazo": "Não há avisos longe do prazo.",
       "⏰ Prazo vencido": "Não há avisos com prazo vencido.",
-      "✅ Concluídas": "Não há tarefas concluídas."
+      "✅ Tarefas concluídas": "Não há tarefas concluídas."
     };
 
     tela.innerHTML = `
@@ -1291,9 +1291,9 @@ function criarCategoria(titulo, classe, lista, renderizar) {
 
       const mensagensVazias = {
         "⚠️ Próximos do prazo": "Não há avisos próximos do prazo.",
-        "📢 Avisos": "Não há avisos longe do prazo.",
+        "📢 Avisos longe do prazo": "Não há avisos longe do prazo.",
         "⏰ Prazo vencido": "Não há avisos com prazo vencido.",
-        "✅ Concluídas": "Não há tarefas concluídas."
+        "✅ Tarefas concluídas": "Não há tarefas concluídas."
       };
 
       const mensagem = document.createElement("div");
@@ -1373,7 +1373,7 @@ if (
         criarCard(aviso, true, false, destino)
     },
 
-    "📢 Avisos": {
+    "📢 Avisos longe do prazo": {
       lista: normais,
       renderizar: (aviso, destino) =>
         criarCard(aviso, false, false, destino)
@@ -1385,7 +1385,7 @@ if (
         criarCard(aviso, false, true, destino)
     },
 
-    "✅ Concluídas": {
+    "✅ Tarefas concluídas": {
       lista: concluidas,
       renderizar: (aviso, destino) =>
         criarCard(aviso, false, false, destino)
