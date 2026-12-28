@@ -426,7 +426,10 @@ font-family: 'Montserrat', sans-serif;
 }
 
 .recurso-card {
-  background: white;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(135deg, #087653, #2db875, #75efb4) border-box;
+  border: 2px solid transparent;
   border-radius: 18px;
   padding: 20px;
   margin-bottom: 14px;
@@ -454,13 +457,19 @@ font-family: 'Montserrat', sans-serif;
   display: inline-block;
   margin-top: 10px;
   padding: 11px 16px;
-  background: #236342;
-  color: #e8f8ef;
+  background: linear-gradient(110deg, #087653, #2db875, #0caa69);
+  color: white;
+  border: none;
   border-radius: 10px;
   font-weight: bold;
   text-decoration: none;
+  transition: filter .2s ease, transform .2s ease;
 }
 
+.recurso-card a:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
 .recurso-controles {
   display: flex;
   gap: 10px;
