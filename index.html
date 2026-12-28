@@ -152,38 +152,39 @@ font-family: 'Montserrat', sans-serif;
   display: inline-block;
   margin-top: 15px;
   padding: 11px 15px;
-  background: #236342;
-  color: #e8f8ef;
+  background: linear-gradient(110deg, #064d38, #2db875);
+  color: white;
   border-radius: 10px;
   font-weight: bold;
   text-decoration: none;
+  transition: filter .2s ease, transform .2s ease;
 }
 
 .link-aviso:hover {
-  background: #d5f1e1;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
-
     .card.prova .card-cabecalho { background: #FCEEEE; }
     .card.tarefa.concluida .card-cabecalho {
       background: #d8f5e5;
       color: #276b48;
     }
 
-    .botao-concluir {
-      margin-top: 14px;
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 15px;
-      background: #e8f8ef;
-      color: #236342;
-      font-weight: bold;
-      cursor: pointer;
-    }
+   .botao-concluir {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 15px;
+  background: linear-gradient(110deg, #064d38, #2db875);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .botao-concluir.desmarcar {
-      background: #777;
-      color: white;
-    }
+.botao-concluir.desmarcar {
+  background: linear-gradient(110deg, #555, #999);
+  color: white;
+}
 
     .vazio {
       background: rgba(255,255,255,.75);
@@ -254,8 +255,15 @@ font-family: 'Montserrat', sans-serif;
       cursor: pointer;
     }
 
-    .salvar { background: #2db875; color: white; }
-    .cancelar { background: #e8e8e8; color: #222; }
+   .salvar {
+  background: linear-gradient(110deg, #16845f, #54d99a);
+  color: white;
+}
+
+.cancelar {
+  background: linear-gradient(110deg, #e0e0e0, #ffffff);
+  color: #222;
+}
 
     .modo-edicao {
       margin-bottom: 15px;
@@ -291,6 +299,11 @@ font-family: 'Montserrat', sans-serif;
       display: block;
       margin-bottom: 12px;
     }
+
+    #telaAdicionar > button.botao-principal {
+  background: linear-gradient(110deg, #16845f, #54d99a);
+  color: white;
+}
 
     .botoes-gerenciar {
       display: flex;
@@ -415,14 +428,20 @@ font-family: 'Montserrat', sans-serif;
 /* ===== ABA RECURSOS ===== */
 
 #telaRecursos > .botao-principal:first-child {
-  background: #e8f8ef;
+  background: linear-gradient(110deg, #e0f0e6, #ffffff);
   color: #236342;
   border: 1px solid #c8ead6;
 }
 
 #telaRecursos #botaoAdicionarRecurso {
-  background: #2db875;
+  background: linear-gradient(110deg, #16845f, #54d99a);
   color: white;
+}
+
+    button.botao-principal[onclick="abrirFormularioSugestao()"] {
+  background: linear-gradient(110deg, #e0f0e6, #ffffff);
+  color: #236342;
+  border: 1px solid #c8ead6;
 }
 
 .recurso-card {
@@ -545,15 +564,21 @@ background: linear-gradient(110deg, #064d38, #2db875);
 
 .botao-retornar {
   border: 0;
-  background: transparent;
+  background: linear-gradient(110deg, #e0e0e0, #ffffff);
   color: #236342;
   font-size: 15px;
   font-weight: bold;
-  padding: 10px 4px;
+  padding: 10px 14px;
   margin-bottom: 12px;
+  border-radius: 10px;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  transition: filter .2s ease;
 }
 
+.botao-retornar:hover {
+  filter: brightness(.97);
+}
     /* Bordas dos avisos próximos do prazo */
 
 .prazo-alerta-prova {
