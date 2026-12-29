@@ -81,13 +81,38 @@ font-family: 'Montserrat', sans-serif;
     .tela { display: none; }
     .tela.ativa { display: block; }
 
-    .card {
-      background: white;
-      border-radius: 20px;
-      margin-bottom: 14px;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0,0,0,.08);
-    }
+   .card {
+  --cor-forte: #087653;
+  --cor-clara: #75efb4;
+
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(110deg, var(--cor-forte), var(--cor-clara)) border-box;
+
+  border: 2px solid transparent;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+
+/* Tarefas - Verde */
+.card.tarefa {
+  --cor-forte: #087653;
+  --cor-clara: #75efb4;
+}
+
+/* Provas - Vermelho */
+.card.prova {
+  --cor-forte: #d64242;
+  --cor-clara: #ffc0c0;
+}
+
+/* Avisos - Amarelo */
+.card.aviso {
+  --cor-forte: #d69b00;
+  --cor-clara: #ffe6a3;
+}
 
     .card-cabecalho {
       width: 100%;
