@@ -750,6 +750,7 @@ background: linear-gradient(110deg, #064d38, #2db875);
 }
 
 #listaCategoriaAvisos {
+  box-sizing: border-box;
   background: #f5f6f5;
   border: 5px solid white;
   border-radius: 28px;
@@ -757,11 +758,19 @@ background: linear-gradient(110deg, #064d38, #2db875);
   min-height: 350px;
   box-shadow: 0 3px 10px rgba(0,0,0,.06);
 }
-
 #listaCategoriaAvisos .card {
   margin-bottom: 12px;
 }
 
+/* Celular em orientação vertical */
+@media screen and (max-width: 600px) and (orientation: portrait) {
+  #listaCategoriaAvisos {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: calc(100dvh - 350px);
+    border-radius: 28px 28px 0 0;
+  }
+}
     
   </style>
 </head>
