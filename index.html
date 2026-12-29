@@ -17,10 +17,7 @@
 
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
-    .prazo-alerta {
-  border: 2px solid #e74c3c;
-}
-
+  
 .titulo-proximos-prazo {
   margin: 10px 0 12px;
   font-family: 'Montserrat', sans-serif;
@@ -151,9 +148,10 @@ font-family: 'Montserrat', sans-serif;
 .link-aviso {
   display: inline-block;
   margin-top: 15px;
-  padding: 11px 15px;
+  padding: 9px 12px;
   background: linear-gradient(110deg, #064d38, #2db875);
   color: white;
+  font-size: 13px;
   border-radius: 10px;
   font-weight: bold;
   text-decoration: none;
@@ -553,22 +551,22 @@ background: linear-gradient(110deg, #064d38, #2db875);
   margin-top: 12px;
   font-weight: bold;
   cursor: pointer;
-  background: #2db875;
+   background: linear-gradient(110deg, #16845f, #54d99a);
   color: white;
 }
 
 #formularioRecurso .formulario-conteudo button:last-child {
-  background: #e8e8e8;
-  color: #333;
+   background: linear-gradient(110deg, #edf6f0, #e0f0e6);
+  color: #222;
 }
 
 .botao-retornar {
   border: 0;
-  background: #ffffff;
+  background: #e8f8ef;
   color: #236342;
   font-size: 15px;
   font-weight: bold;
-  padding: 7px 12px;
+  padding: 8px 12px;
   margin-bottom: 12px;
   border-radius: 10px;
   cursor: pointer;
@@ -578,19 +576,6 @@ background: linear-gradient(110deg, #064d38, #2db875);
 
 .botao-retornar:hover {
   filter: brightness(.97);
-}
-    /* Bordas dos avisos próximos do prazo */
-
-.prazo-alerta-prova {
-  border: 2px solid #C94F45;
-}
-
-.prazo-alerta-tarefa {
-  border: 2px solid #16845F;
-}
-
-.prazo-alerta-aviso {
-  border: 2px solid #2db875;
 }
 
     /* Fundo verde suave das tarefas */
@@ -608,11 +593,42 @@ background: linear-gradient(110deg, #064d38, #2db875);
 ========================= */
 
 .secao-avisos {
-  background: white;
+  --cor-forte: #087653;
+  --cor-clara: #75efb4;
+
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(110deg, var(--cor-forte), var(--cor-clara)) border-box;
+
+  border: 2px solid transparent;
   border-radius: 20px;
   margin-bottom: 14px;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+
+/* PRÓXIMOS DO PRAZO */
+.secao-proximos {
+  --cor-forte: #d69b00;
+  --cor-clara: #ffe6a3;
+}
+
+/* AVISOS LONGE DO PRAZO */
+.secao-normais {
+  --cor-forte: #1675c5;
+  --cor-clara: #a8d8ff;
+}
+
+/* PRAZO VENCIDO */
+.secao-passados {
+  --cor-forte: #d64242;
+  --cor-clara: #ffc0c0;
+}
+
+/* TAREFAS CONCLUÍDAS */
+.secao-concluidas {
+  --cor-forte: #087653;
+  --cor-clara: #75efb4;
 }
 
 .secao-avisos-cabecalho {
@@ -692,6 +708,32 @@ background: linear-gradient(110deg, #064d38, #2db875);
 
 .secao-avisos.expandida .secao-avisos-seta {
   transform: rotate(90deg);
+}
+
+#tituloCategoriaAvisos {
+  background: white;
+  color: #075b2a;
+  font-size: 25px;
+  font-weight: bold;
+  text-align: center;
+  padding: 22px 16px;
+  margin: 42px auto 0;
+  width: fit-content;
+  max-width: 90%;
+  border-radius: 24px 24px 0 0;
+}
+
+#listaCategoriaAvisos {
+  background: #f5f6f5;
+  border: 5px solid white;
+  border-radius: 28px;
+  padding: 18px 14px;
+  min-height: 350px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.06);
+}
+
+#listaCategoriaAvisos .card {
+  margin-bottom: 12px;
 }
 
     
@@ -2346,10 +2388,10 @@ function fecharFormularioRecurso() {
 
           <div class="botoes-gerenciar">
             <button class="editar" onclick="editarAviso('${aviso.id}')">
-              ✏️ Editar
+              Editar
             </button>
             <button class="excluir" onclick="excluirAviso('${aviso.id}')">
-              🗑️ Excluir
+              Excluir
             </button>
           </div>
         `;
