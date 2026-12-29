@@ -1247,6 +1247,47 @@ const passados = [];
 }
   });
 
+   
+// =========================
+// ORDENAÇÃO DOS AVISOS
+// =========================
+
+function ordenarAvisos(lista, vencidos = false) {
+  const prioridade = {
+    tarefa: 1,
+    prova: 2,
+    aviso: 3
+  };
+
+  lista.sort((a, b) => {
+    // Primeiro: tipo do aviso
+    const ordemTipo =
+      (prioridade[a.tipo] || 3) -
+      (prioridade[b.tipo] || 3);
+
+    if (ordemTipo !== 0) return ordemTipo;
+
+    // Segundo: prazo
+    if (!a.prazo && !b.prazo) return 0;
+    if (!a.prazo) return 1;
+    if (!b.prazo) return -1;
+
+    // Prazos vencidos: mais recentemente vencidos primeiro
+    if (vencidos) {
+      return b.prazo.localeCompare(a.prazo);
+    }
+
+    // Demais categorias: prazos mais próximos primeiro
+    return a.prazo.localeCompare(b.prazo);
+  });
+}
+
+ordenarAvisos(proximos);
+ordenarAvisos(normais);
+ordenarAvisos(passados, true);
+ordenarAvisos(concluidas);
+
+
   function criarCard(aviso, alerta = false, passado = false, destino = container) {
    const info = infoTipo(aviso.tipo);
 
