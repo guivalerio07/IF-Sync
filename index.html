@@ -328,12 +328,11 @@ background: #e8f8ef;
     }
 
     .gerenciar-titulo {
-  font-size: 28px;
+  font-size: 24px;
   color: #ffffff;
   font-weight: bold;
   text-align: center;
   margin: 24px 0 10px;
-  text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.45);
 }
 
     .gerenciar-item {
@@ -500,12 +499,11 @@ background: #e8f8ef;
 }
 
 #tituloSugestoes {
-font-size: 28px;
+font-size: 24px;
   color: #ffffff;
   font-weight: bold;
   text-align: center;
   margin: 24px 0 10px;
-  text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.45);
 }
 
 
@@ -655,6 +653,20 @@ background: linear-gradient(110deg, #064d38, #2db875);
 /* =========================
    SEÇÕES RECOLHÍVEIS
 ========================= */
+
+.saudacao-usuario {
+  font-size: 25px;
+  color: #ffffff;
+  font-weight: bold;
+  margin: 24px 0 20px;
+}
+
+.subtitulo-saudacao {
+  font-size: 14px;
+  color: #ffffff;
+  margin: -12px 0 22px;
+  font-weight: 500;
+}
 
 .secao-avisos {
   --cor-forte: #087653;
@@ -1242,17 +1254,26 @@ if (categoriaEstavaAberta) {
   verificarPrazos();
 
   const container = document.getElementById("listaAvisos");
-  container.innerHTML = "";
 
-  if (avisos.length === 0) {
-    container.innerHTML = `
-      <div class="vazio">
-        <strong>Nenhum aviso por enquanto.</strong><br>
-        Os avisos da turma aparecerão aqui.
-      </div>
-    `;
-    return;
-  }
+container.innerHTML = `
+  <h2 class="saudacao-usuario">
+    Olá, ${escaparHTML(membroAtual.nome)}! 👋
+  </h2>
+
+  <p class="subtitulo-saudacao">
+    Seus avisos e atividades:
+  </p>
+`;
+
+ if (avisos.length === 0) {
+  container.insertAdjacentHTML("beforeend", `
+    <div class="vazio">
+      <strong>Nenhum aviso por enquanto.</strong><br>
+      Os avisos da turma aparecerão aqui.
+    </div>
+  `);
+  return;
+}
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
