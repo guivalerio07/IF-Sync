@@ -285,7 +285,7 @@ background: #e8f8ef;
   font: inherit;
   background: white;
 }
-    }
+    
 
     textarea {
       min-height: 120px;
@@ -326,14 +326,6 @@ background: #e8f8ef;
       font-weight: bold;
       font-size: 14px;
     }
-
-    .gerenciar-titulo {
-  font-size: 24px;
-  color: #ffffff;
-  font-weight: bold;
-  text-align: center;
-  margin: 24px 0 10px;
-}
 
     .gerenciar-item {
       background: white;
@@ -476,6 +468,55 @@ background: #e8f8ef;
   color: #a22;
   text-align: center;
   font-size: 14px;
+}
+
+
+/* Botão Gerenciar avisos */
+#telaAdicionar > .botao-principal.botao-gerenciar-avisos {
+  background: linear-gradient(110deg, #ffffff, #a6ffcd);
+  color: #236342;
+  border: 1px solid #c8ead6;
+}
+
+
+/* TÍTULO DO GERENCIAMENTO */
+#tituloGerenciamentoAvisos {
+  background: white;
+  color: #222;
+  font-size: 19px;
+  font-weight: bold;
+  text-align: center;
+  padding: 20px 18px;
+  margin: 42px auto 0;
+  width: fit-content;
+  max-width: 90%;
+  border-radius: 24px 24px 0 0;
+}
+
+/* PAINEL DO GERENCIAMENTO */
+#listaGerenciamentoAvisos {
+  box-sizing: border-box;
+  background: #e1ffec;
+  border: 5px solid white;
+  border-radius: 28px;
+  padding: 18px 14px;
+  min-height: 350px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.06);
+}
+
+/* ESPAÇAMENTO DOS CARDS */
+#listaGerenciamentoAvisos .gerenciar-item {
+  margin-bottom: 12px;
+}
+
+/* CELULAR EM ORIENTAÇÃO VERTICAL */
+@media screen and (max-width: 600px) and (orientation: portrait) {
+  #listaGerenciamentoAvisos {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    min-height: calc(100dvh - 350px);
+    border-radius: 28px;
+  }
 }
 
     
@@ -801,7 +842,7 @@ background: linear-gradient(110deg, #064d38, #2db875);
 
 #listaCategoriaAvisos {
   box-sizing: border-box;
-  background: #f5f6f5;
+  background: #e1ffec;
   border: 5px solid white;
   border-radius: 28px;
   padding: 18px 14px;
@@ -938,11 +979,17 @@ background: linear-gradient(110deg, #064d38, #2db875);
 </section>
 
     <!-- TELA DE ADICIONAR / GERENCIAR -->
-    <section id="telaAdicionar" class="tela">
-      <button class="botao-principal" onclick="abrirFormulario()">
+   <section id="telaAdicionar" class="tela">
+
+  <button
+    class="botao-principal botao-gerenciar-avisos"
+    onclick="mostrarTela('gerenciamentoAvisos')">
+    🗂️ Gerenciar avisos
+  </button>
+
+  <button class="botao-principal" onclick="abrirFormulario()">
         ➕ Avisar
       </button>
-
      
 <div id="formulario" class="formulario">
   <div id="modoEdicao" class="modo-edicao" style="display:none;">
@@ -996,8 +1043,23 @@ background: linear-gradient(110deg, #064d38, #2db875);
   </div>
 </div>
 
-<div class="gerenciar-titulo">🗂️ Gerenciar avisos</div>
-<div id="listaGerenciamento"></div>
+</section>
+
+<!-- TELA DE GERENCIAMENTO DE AVISOS -->
+<section id="telaGerenciamentoAvisos" class="tela">
+
+  <button
+    class="botao-retornar"
+    onclick="mostrarTela('adicionar')">
+    ← Retornar
+  </button>
+
+  <div id="tituloGerenciamentoAvisos">
+    🗂️ Gerenciar avisos
+  </div>
+
+  <div id="listaGerenciamentoAvisos"></div>
+
 </section>
 </main>
 
@@ -1834,10 +1896,16 @@ document.getElementById("permanente").checked = !aviso.prazo;
 document.getElementById("prazo").disabled = !aviso.prazo;
       document.getElementById("modoEdicao").style.display = "block";
 
-      const form = document.getElementById("formulario");
-      form.classList.add("visivel");
-      form.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+   mostrarTela("adicionar");
+
+const form = document.getElementById("formulario");
+form.classList.add("visivel");
+
+form.scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
+}
 
     async function excluirAviso(id) {
   const aviso = avisos.find(a => a.id === id);
@@ -2496,7 +2564,7 @@ function fecharFormularioRecurso() {
     function mostrarGerenciamento() {
       verificarPrazos();
 
-      const container = document.getElementById("listaGerenciamento");
+      const container = document.getElementById("listaGerenciamentoAvisos");
       container.innerHTML = "";
 
       if (avisos.length === 0) {
@@ -2536,12 +2604,14 @@ function fecharFormularioRecurso() {
       });
     }
 
-    function mostrarTela(tela) {
+   
+function mostrarTela(tela) {
   const avisosTela = document.getElementById("telaAvisos");
   const categoriaAvisosTela = document.getElementById("telaCategoriaAvisos");
   const recursosTela = document.getElementById("telaRecursos");
   const sugestoesTela = document.getElementById("telaSugestoes");
   const adicionarTela = document.getElementById("telaAdicionar");
+  const gerenciamentoTela = document.getElementById("telaGerenciamentoAvisos");
 
   const navAvisos = document.getElementById("navAvisos");
   const navRecursos = document.getElementById("navRecursos");
@@ -2553,6 +2623,7 @@ function fecharFormularioRecurso() {
   recursosTela.classList.remove("ativa");
   sugestoesTela.classList.remove("ativa");
   adicionarTela.classList.remove("ativa");
+  gerenciamentoTela.classList.remove("ativa");
 
   // Remover seleção da navegação
   navAvisos.classList.remove("ativo");
@@ -2565,9 +2636,9 @@ function fecharFormularioRecurso() {
     mostrarAvisos();
 
   } else if (tela === "categoriaAvisos") {
-  categoriaAvisosTela.classList.add("ativa");
-  navAvisos.classList.add("ativo");
-    
+    categoriaAvisosTela.classList.add("ativa");
+    navAvisos.classList.add("ativo");
+
   } else if (tela === "recursos") {
     recursosTela.classList.add("ativa");
     navRecursos.classList.add("ativo");
@@ -2582,6 +2653,11 @@ function fecharFormularioRecurso() {
     adicionarTela.classList.add("ativa");
     navAdicionar.classList.add("ativo");
     mostrarGerenciamento();
+
+  } else if (tela === "gerenciamentoAvisos") {
+    gerenciamentoTela.classList.add("ativa");
+    navAdicionar.classList.add("ativo");
+    mostrarGerenciamento();
   }
 
   window.scrollTo({
@@ -2589,6 +2665,7 @@ function fecharFormularioRecurso() {
     behavior: "smooth"
   });
 }
+
 
     
 function restaurarSessao() {
