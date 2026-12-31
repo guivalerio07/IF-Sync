@@ -421,8 +421,8 @@ nav button {
 }
 
 nav button svg {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   display: block;
 }
 
@@ -560,6 +560,43 @@ nav button.ativo {
   }
 }
 
+/* =====================================================
+   GERENCIAMENTO DE MEMBROS
+   ===================================================== */
+
+/* Informações do membro */
+.gerenciar-membro-informacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Botão de remover membro */
+.botao-remover-membro {
+  border: none;
+  border-radius: 8px;
+  background: #ffe5e5;
+  color: #c62828;
+  padding: 9px 13px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Efeito ao passar o mouse */
+.botao-remover-membro:hover {
+  background: #ffd2d2;
+}
+
+/* Texto explicativo do gerenciamento de membros */
+.texto-explicacao-membros {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333333;
+  margin: 12px 2px 20px;
+}
     
 /* ===== ABA RECURSOS ===== */
 
@@ -586,6 +623,27 @@ font-size: 24px;
   font-weight: bold;
   text-align: center;
   margin: 24px 0 10px;
+}
+
+/* =====================================================
+   EXPLICAÇÃO DA TELA DE SUGESTÕES
+   ===================================================== */
+
+.explicacao-sugestoes {
+  margin: 15px 0 20px;
+  color: #333333;
+}
+
+.explicacao-sugestoes strong {
+  font-size: 15px;
+  display: block;
+  margin-bottom: 7px;
+}
+
+.explicacao-sugestoes p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
 }
 
 
@@ -991,9 +1049,21 @@ background: linear-gradient(110deg, #064d38, #2db875);
   ← Retornar
 </button>
   
-  <button class="botao-principal" onclick="abrirFormularioSugestao()">
-    💡 Enviar sugestão
-  </button>
+  <!-- Botão para abrir o formulário de sugestões -->
+<button class="botao-principal" onclick="abrirFormularioSugestao()">
+  💡 Enviar sugestão
+</button>
+
+<!-- Explicação sobre o funcionamento das sugestões -->
+<div class="explicacao-sugestoes">
+  <strong>Tem alguma recomendação para a turma?</strong>
+
+  <p>
+    Você pode recomendar a publicação de um aviso, prova, tarefa
+    ou recurso que considere importante. Descreva sua sugestão
+    abaixo para que a administração possa analisá-la.
+  </p>
+</div>
 
   <div id="formularioSugestao" class="formulario">
     <label for="textoSugestao">Sua sugestão</label>
@@ -1031,6 +1101,13 @@ background: linear-gradient(110deg, #064d38, #2db875);
   <button class="botao-principal" onclick="abrirFormulario()">
         ➕ Avisar
       </button>
+
+      <!-- Botão para abrir o gerenciamento dos membros da turma -->
+<button
+  class="botao-principal botao-gerenciar-membros"
+  onclick="mostrarTela('gerenciamentoMembros')">
+  👥 Gerenciar membros
+</button>
      
 <div id="formulario" class="formulario">
   <div id="modoEdicao" class="modo-edicao" style="display:none;">
@@ -1100,6 +1177,34 @@ background: linear-gradient(110deg, #064d38, #2db875);
   </div>
 
   <div id="listaGerenciamentoAvisos"></div>
+
+</section>
+
+<!-- TELA DE GERENCIAMENTO DE MEMBROS -->
+<section id="telaGerenciamentoMembros" class="tela">
+
+  <!-- Botão para retornar à tela de gerenciamento -->
+  <button
+    class="botao-retornar"
+    onclick="mostrarTela('adicionar')">
+    ← Retornar
+  </button>
+
+<!-- Título da tela -->
+<div id="tituloGerenciamentoMembros">
+  👥 Gerenciar membros
+</div>
+
+<!-- Explicação sobre o gerenciamento de membros -->
+<p class="texto-explicacao-membros">
+  Aqui você pode visualizar os membros da turma e remover cadastros
+  quando necessário, ou seja, se alguém não é membro da turma de fato. No futuro, também será possível solicitar a
+  confirmação de identidade de um membro caso não seja possível
+  identificá-lo pelo nome.
+</p>
+
+<!-- Lista de membros da turma -->
+<div id="listaGerenciamentoMembros"></div>
 
 </section>
 </main>
@@ -2226,6 +2331,180 @@ async function carregarSugestoes() {
   });
 }
 
+// =====================================================
+// CARREGAR MEMBROS DA TURMA
+// =====================================================
+
+async function carregarMembros() {
+
+  // Verificar se existe um membro conectado
+  if (!membroAtual) return;
+
+  // Localizar o espaço onde os membros serão exibidos
+  const container = document.getElementById(
+    "listaGerenciamentoMembros"
+  );
+
+  // Mostrar mensagem enquanto os dados são carregados
+  container.innerHTML = `
+    <div class="vazio">
+      Carregando membros...
+    </div>
+  `;
+
+  // Buscar os membros da turma através da RPC do Supabase
+  const { data, error } = await supabaseClient.rpc(
+    "buscar_membros_if_sync",
+    {
+      p_membro_id: membroAtual.membro_id
+    }
+  );
+
+  // Tratar possíveis erros na consulta
+  if (error) {
+    console.error("Erro ao carregar membros:", error);
+
+    container.innerHTML = `
+      <div class="vazio">
+        Não foi possível carregar os membros.
+      </div>
+    `;
+
+    return;
+  }
+
+  // Armazenar os membros retornados pelo Supabase
+  const membros = data || [];
+
+  // Verificar se a lista está vazia
+  if (membros.length === 0) {
+    container.innerHTML = `
+      <div class="vazio">
+        <strong>Nenhum membro encontrado.</strong><br>
+        Os membros da turma aparecerão aqui.
+      </div>
+    `;
+
+    return;
+  }
+
+  // Limpar o conteúdo anterior
+  container.innerHTML = "";
+
+  // Criar um cartão para cada membro
+  membros.forEach(membro => {
+
+    const item = document.createElement("div");
+    item.className = "gerenciar-item";
+
+    // Identificar a função do membro
+    let funcaoTexto = "Aluno";
+
+    if (membro.perfil === "admin") {
+
+      if (membro.funcao_admin === "representante") {
+        funcaoTexto = "👑 Representante";
+
+      } else if (membro.funcao_admin === "vice") {
+        funcaoTexto = "⭐ Vice-representante";
+      }
+    }
+
+    // =====================================================
+// MONTAR CARTÃO DO MEMBRO
+// =====================================================
+
+item.innerHTML = `
+  <div class="gerenciar-membro-informacoes">
+
+    <strong>${escaparHTML(membro.nome)}</strong>
+
+    <small>
+      ${funcaoTexto}
+    </small>
+
+  </div>
+
+  ${
+    membro.perfil !== "admin"
+      ? `
+        <!-- Botão para remover o aluno -->
+        <button
+          class="botao-remover-membro"
+          onclick="confirmarRemocaoMembro(
+            '${membro.membro_id}',
+            '${escaparHTML(membro.nome).replace(/'/g, "\\&#39;")}'
+          )">
+          Remover
+        </button>
+      `
+      : ""
+  }
+`;
+
+    // Adicionar o cartão à lista
+    container.appendChild(item);
+
+  });
+
+}
+
+// =====================================================
+// CONFIRMAR REMOÇÃO DE MEMBRO
+// =====================================================
+
+function confirmarRemocaoMembro(membroId, nomeMembro) {
+
+  // Solicitar confirmação antes de remover
+  const confirmar = confirm(
+    `Tem certeza de que deseja remover ${nomeMembro} da turma?\n\n` +
+    `Os recursos publicados por esse membro serão preservados.`
+  );
+
+  // Cancelar caso o administrador não confirme
+  if (!confirmar) return;
+
+  // Executar a remoção no Supabase
+  removerMembro(membroId);
+
+}
+
+// =====================================================
+// REMOVER MEMBRO
+// =====================================================
+
+async function removerMembro(membroId) {
+
+  // Verificar se existe um administrador conectado
+  if (!membroAtual) return;
+
+  // Executar a função SQL no Supabase
+  const { error } = await supabaseClient.rpc(
+    "remover_membro_if_sync",
+    {
+      p_admin_id: membroAtual.membro_id,
+      p_membro_id: membroId
+    }
+  );
+
+  // Tratar possíveis erros
+  if (error) {
+
+    console.error("Erro ao remover membro:", error);
+
+    alert("Não foi possível remover esse membro.");
+
+    return;
+  }
+
+  // Informar que a remoção foi concluída
+  alert("Membro removido com sucesso!");
+
+  // Atualizar a lista de membros
+  carregarMembros();
+
+}
+
     async function rejeitarSugestao(sugestaoId) {
   if (!membroAtual || membroAtual.perfil !== "admin") {
     alert("Você não tem permissão para rejeitar sugestões.");
@@ -2681,7 +2960,7 @@ function mostrarTela(tela) {
   const sugestoesTela = document.getElementById("telaSugestoes");
   const adicionarTela = document.getElementById("telaAdicionar");
   const gerenciamentoTela = document.getElementById("telaGerenciamentoAvisos");
-
+  const gerenciamentoMembrosTela = document.getElementById("telaGerenciamentoMembros");
   const navAvisos = document.getElementById("navAvisos");
   const navRecursos = document.getElementById("navRecursos");
   const navAdicionar = document.getElementById("navAdicionar");
@@ -2693,6 +2972,7 @@ function mostrarTela(tela) {
   sugestoesTela.classList.remove("ativa");
   adicionarTela.classList.remove("ativa");
   gerenciamentoTela.classList.remove("ativa");
+  gerenciamentoMembrosTela.classList.remove("ativa");
 
   // Remover seleção da navegação
   navAvisos.classList.remove("ativo");
@@ -2723,11 +3003,20 @@ function mostrarTela(tela) {
     navAdicionar.classList.add("ativo");
     mostrarGerenciamento();
 
-  } else if (tela === "gerenciamentoAvisos") {
-    gerenciamentoTela.classList.add("ativa");
-    navAdicionar.classList.add("ativo");
-    mostrarGerenciamento();
-  }
+// Abrir gerenciamento de avisos
+} else if (tela === "gerenciamentoAvisos") {
+  gerenciamentoTela.classList.add("ativa");
+  navAdicionar.classList.add("ativo");
+  mostrarGerenciamento();
+
+// Abrir gerenciamento de membros
+} else if (tela === "gerenciamentoMembros") {
+  gerenciamentoMembrosTela.classList.add("ativa");
+  navAdicionar.classList.add("ativo");
+
+  // Carregar a lista atualizada de membros
+  carregarMembros();
+}
 
   window.scrollTo({
     top: 0,
