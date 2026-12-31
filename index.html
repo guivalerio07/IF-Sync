@@ -18,6 +18,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
   
+
 .titulo-proximos-prazo {
   margin: 10px 0 12px;
   font-family: 'Montserrat', sans-serif;
@@ -511,6 +512,16 @@ nav button.ativo {
   font-size: 14px;
 }
 
+/* Linha divisória */
+
+.linha-divisoria {
+  border: none;
+  height: 2px;
+  background: rgba(39, 39, 39, 0.65);
+  width: 100%;
+  margin: 15px 0 28px;
+}
+
 
 /* Botão Gerenciar avisos */
 #telaAdicionar > .botao-principal.botao-gerenciar-avisos {
@@ -598,6 +609,14 @@ nav button.ativo {
   margin: 12px 2px 20px;
 }
     
+#tituloGerenciamentoMembros {
+font-size: 24px;
+  color: #222;
+  font-weight: bold;
+  text-align: left;
+  margin: 17px 0 17px;
+}
+
 /* ===== ABA RECURSOS ===== */
 
 #telaRecursos > .botao-principal:first-child {
@@ -619,10 +638,10 @@ nav button.ativo {
 
 #tituloSugestoes {
 font-size: 24px;
-  color: #ffffff;
+  color: #222;
   font-weight: bold;
-  text-align: center;
-  margin: 24px 0 10px;
+  text-align: left;
+  margin: -7px 0 17px;
 }
 
 /* =====================================================
@@ -794,18 +813,63 @@ background: linear-gradient(110deg, #064d38, #2db875);
    SEÇÕES RECOLHÍVEIS
 ========================= */
 
+.cabecalho-avisos {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(110deg, #064d38, #2db875);
+  padding: 0px 22px;
+  border-radius: 14px;
+  margin: 16px 0 20px;
+  color: white;
+}
+
+.cabecalho-avisos.sem-avisos {
+  padding-bottom: 16px;
+}
+
 .saudacao-usuario {
   font-size: 24px;
   color: #ffffff;
   font-weight: bold;
-  margin: 16px 0 8px;
+  margin: 30px 0 2px;
+  max-width: 100%;
+  white-space: nowrap;
 }
 
 .subtitulo-saudacao {
   font-size: 18px;
   color: #ffffff;
   font-weight: 500;
-  margin: -5px 0 14px;
+  margin: 2px 0 15px;
+}
+
+.data-saudacao {
+  align-self: flex-end;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 2px 0 8px;
+}
+
+/* Cabeçalho quando não há avisos */
+.cabecalho-avisos.sem-avisos {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 125px;
+  padding: 10px 22px;
+}
+
+.cabecalho-avisos.sem-avisos .saudacao-usuario {
+  align-self: center;
+  justify-self: start;
+  text-align: left;
+  margin: 0;
+}
+
+.cabecalho-avisos.sem-avisos .data-saudacao {
+  justify-self: end;
+  margin: 0;
 }
 
 .secao-avisos {
@@ -1061,7 +1125,7 @@ background: linear-gradient(110deg, #064d38, #2db875);
   <p>
     Você pode recomendar a publicação de um aviso, prova, tarefa
     ou recurso que considere importante. Descreva sua sugestão
-    abaixo para que a administração possa analisá-la.
+    para que a administração possa analisá-la.
   </p>
 </div>
 
@@ -1083,6 +1147,8 @@ background: linear-gradient(110deg, #064d38, #2db875);
       </button>
     </div>
   </div>
+
+  <hr class="linha-divisoria">
 
   <h3 id="tituloSugestoes">Minhas sugestões</h3>
   
@@ -1202,6 +1268,8 @@ background: linear-gradient(110deg, #064d38, #2db875);
   confirmação de identidade de um membro caso não seja possível
   identificá-lo pelo nome.
 </p>
+
+ <hr class="linha-divisoria">
 
 <!-- Lista de membros da turma -->
 <div id="listaGerenciamentoMembros"></div>
@@ -1489,11 +1557,45 @@ if (categoriaEstavaAberta) {
 
   const container = document.getElementById("listaAvisos");
 
+const temAvisos = avisos.length > 0;
+
+const dataHoje = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric"
+}).format(new Date());
+
 container.innerHTML = `
-  <h2 class="saudacao-usuario">
-    Olá, ${escaparHTML(membroAtual.nome)}! 👋
-  </h2>
+  <div class="cabecalho-avisos ${temAvisos ? "" : "sem-avisos"}">
+
+    <h2 class="saudacao-usuario" id="nomeSaudacao">
+      Olá, ${escaparHTML(membroAtual.nome)}! 👋
+    </h2>
+
+    ${temAvisos ? `
+      <p class="subtitulo-saudacao">
+        Seus avisos e atividades:
+      </p>
+    ` : ""}
+
+    <p class="data-saudacao">
+      ${dataHoje}
+    </p>
+
+  </div>
 `;
+
+const nomeSaudacao = document.getElementById("nomeSaudacao");
+
+let tamanhoFonte = 24;
+
+while (
+  nomeSaudacao.scrollWidth > nomeSaudacao.clientWidth &&
+  tamanhoFonte > 14
+) {
+  tamanhoFonte--;
+  nomeSaudacao.style.fontSize = tamanhoFonte + "px";
+}
 
  if (avisos.length === 0) {
   container.insertAdjacentHTML("beforeend", `
@@ -1505,11 +1607,6 @@ container.innerHTML = `
   return;
 }
 
-container.insertAdjacentHTML("beforeend", `
-  <p class="subtitulo-saudacao">
-    Seus avisos e atividades:
-  </p>
-`);
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
