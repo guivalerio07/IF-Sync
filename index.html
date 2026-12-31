@@ -516,10 +516,10 @@ nav button.ativo {
 
 .linha-divisoria {
   border: none;
-  height: 2px;
+  height: 1px;
   background: rgba(39, 39, 39, 0.65);
   width: 100%;
-  margin: 15px 0 28px;
+  margin: 28px 0 28px;
 }
 
 
@@ -648,24 +648,70 @@ font-size: 24px;
    EXPLICAÇÃO DA TELA DE SUGESTÕES
    ===================================================== */
 
-.explicacao-sugestoes {
-  margin: 15px 0 20px;
+.painel-sugestoes {
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(135deg, #087653, #2db875, #75efb4) border-box;
+
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 5px 14px rgba(0,0,0,.14);
+}
+
+/* Botão dentro do painel */
+.painel-sugestoes .botao-principal {
+  margin: 0 0 18px;
+}
+
+/* Explicação */
+.painel-sugestoes .explicacao-sugestoes {
+  margin: 0;
   color: #333333;
 }
 
-.explicacao-sugestoes strong {
-  font-size: 15px;
+.painel-sugestoes .explicacao-sugestoes strong {
   display: block;
-  margin-bottom: 7px;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #236342;
 }
 
-.explicacao-sugestoes p {
+.painel-sugestoes .explicacao-sugestoes p {
   font-size: 14px;
   line-height: 1.5;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
+.painel-lista-sugestoes {
+  box-sizing: border-box;
+  width: 100%;
+  background: linear-gradient(135deg, #c8ffe7, #a0f8d5);
+  border: none;
+  border-radius: 28px;
+  padding: 30px 22px;
+  margin: 20px 0;
+  box-shadow: 0 5px 14px rgba(0,0,0,.14);
+}
 
+#tituloSugestoes {
+  font-size: 24px;
+  color: #075b25;
+  font-weight: bold;
+  text-align: left;
+  margin: 0 0 28px;
+}
+
+@media screen and (max-width: 600px) and (orientation: portrait) {
+  .painel-lista-sugestoes {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border-radius: 28px;
+  }
+}
 
 .recurso-card {
   background:
@@ -1113,20 +1159,23 @@ background: linear-gradient(110deg, #064d38, #2db875);
   ← Retornar
 </button>
   
-  <!-- Botão para abrir o formulário de sugestões -->
-<button class="botao-principal" onclick="abrirFormularioSugestao()">
-  💡 Enviar sugestão
-</button>
+ <!-- Painel de apresentação das sugestões -->
+<div class="painel-sugestoes">
 
-<!-- Explicação sobre o funcionamento das sugestões -->
-<div class="explicacao-sugestoes">
-  <strong>Tem alguma recomendação para a turma?</strong>
+  <button class="botao-principal" onclick="abrirFormularioSugestao()">
+    💡 Enviar sugestão
+  </button>
 
-  <p>
-    Você pode recomendar a publicação de um aviso, prova, tarefa
-    ou recurso que considere importante. Descreva sua sugestão
-    para que a administração possa analisá-la.
-  </p>
+  <div class="explicacao-sugestoes">
+    <strong>Tem alguma recomendação para a turma?</strong>
+
+    <p>
+      Você pode recomendar a publicação de um aviso, prova, tarefa
+      ou recurso que considere importante. Descreva sua sugestão
+      para que a administração possa analisá-la.
+    </p>
+  </div>
+
 </div>
 
   <div id="formularioSugestao" class="formulario">
@@ -1150,9 +1199,13 @@ background: linear-gradient(110deg, #064d38, #2db875);
 
   <hr class="linha-divisoria">
 
+  <div class="painel-lista-sugestoes">
+
   <h3 id="tituloSugestoes">Minhas sugestões</h3>
-  
+
   <div id="listaSugestoes"></div>
+
+</div>
 </section>
 
     <!-- TELA DE ADICIONAR / GERENCIAR -->
