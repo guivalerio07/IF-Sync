@@ -19,6 +19,26 @@
 
   
 
+    .painel-avisos {
+  box-sizing: border-box;
+  width: 100%;
+
+  background:
+    linear-gradient(135deg, #c8ffe7, #a0f8d5) padding-box,
+    linear-gradient(135deg, #087653, #2db875, #75efb4) border-box;
+
+  border: 3px solid transparent;
+  border-radius: 28px;
+
+  overflow: hidden;
+
+  box-shadow: 0 5px 14px rgba(0,0,0,.14);
+}
+
+.conteudo-painel-avisos {
+  padding: 22px 18px;
+}
+
 .titulo-proximos-prazo {
   margin: 10px 0 12px;
   font-family: 'Montserrat', sans-serif;
@@ -617,6 +637,51 @@ font-size: 24px;
   margin: 17px 0 17px;
 }
 
+.painel-intro-membros {
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(135deg, #087653, #2db875, #75efb4) border-box;
+
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 16px 0 22px;
+  box-shadow: 0 5px 14px rgba(0,0,0,.14);
+}
+
+#tituloGerenciamentoMembros {
+  font-size: 22px;
+  color: #236342;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.texto-explicacao-membros {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333333;
+  margin: 0;
+}
+
+.painel-lista-membros {
+  box-sizing: border-box;
+  width: 100%;
+  background: linear-gradient(135deg, #c8ffe7, #a0f8d5);
+  border: none;
+  border-radius: 28px;
+  padding: 22px 18px;
+  margin: 20px 0;
+  box-shadow: 0 5px 14px rgba(0,0,0,.14);
+}
+
+@media screen and (max-width: 600px) and (orientation: portrait) {
+  .painel-lista-membros {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border-radius: 28px;
+  }
+}
+
 /* ===== ABA RECURSOS ===== */
 
 #telaRecursos > .botao-principal:first-child {
@@ -860,15 +925,19 @@ background: linear-gradient(110deg, #064d38, #2db875);
 ========================= */
 
 .cabecalho-avisos {
-  box-sizing: border-box;
   width: 100%;
   display: flex;
   flex-direction: column;
+
   background: linear-gradient(110deg, #064d38, #2db875);
+
   padding: 0px 22px;
-  border-radius: 14px;
-  margin: 16px 0 20px;
+  border: none;
+  border-radius: 0 0 0px 0px;
+  margin: 0;
+
   color: white;
+  box-shadow: none;
 }
 
 .cabecalho-avisos.sem-avisos {
@@ -904,6 +973,7 @@ background: linear-gradient(110deg, #064d38, #2db875);
   grid-template-rows: 1fr auto;
   min-height: 125px;
   padding: 10px 22px;
+   box-shadow: 0 5px 14px rgba(0,0,0,.14);
 }
 
 .cabecalho-avisos.sem-avisos .saudacao-usuario {
@@ -1197,8 +1267,6 @@ background: linear-gradient(110deg, #064d38, #2db875);
     </div>
   </div>
 
-  <hr class="linha-divisoria">
-
   <div class="painel-lista-sugestoes">
 
   <h3 id="tituloSugestoes">Minhas sugestões</h3>
@@ -1302,30 +1370,34 @@ background: linear-gradient(110deg, #064d38, #2db875);
 <!-- TELA DE GERENCIAMENTO DE MEMBROS -->
 <section id="telaGerenciamentoMembros" class="tela">
 
-  <!-- Botão para retornar à tela de gerenciamento -->
   <button
     class="botao-retornar"
     onclick="mostrarTela('adicionar')">
     ← Retornar
   </button>
 
-<!-- Título da tela -->
-<div id="tituloGerenciamentoMembros">
-  👥 Gerenciar membros
-</div>
+  <!-- PAINEL DE APRESENTAÇÃO -->
+  <div class="painel-intro-membros">
 
-<!-- Explicação sobre o gerenciamento de membros -->
-<p class="texto-explicacao-membros">
-  Aqui você pode visualizar os membros da turma e remover cadastros
-  quando necessário, ou seja, se alguém não é membro da turma de fato. No futuro, também será possível solicitar a
-  confirmação de identidade de um membro caso não seja possível
-  identificá-lo pelo nome.
-</p>
+    <div id="tituloGerenciamentoMembros">
+      👥 Gerenciar membros
+    </div>
 
- <hr class="linha-divisoria">
+    <p class="texto-explicacao-membros">
+      Aqui você pode visualizar os membros da turma e remover cadastros
+      quando necessário, ou seja, se alguém não é membro da turma de fato.
+      No futuro, também será possível solicitar a confirmação de identidade
+      de um membro caso não seja possível identificá-lo pelo nome.
+    </p>
 
-<!-- Lista de membros da turma -->
-<div id="listaGerenciamentoMembros"></div>
+  </div>
+
+  <!-- PAINEL DA LISTA DE MEMBROS -->
+  <div class="painel-lista-membros">
+
+    <div id="listaGerenciamentoMembros"></div>
+
+  </div>
 
 </section>
 </main>
@@ -1619,24 +1691,34 @@ const dataHoje = new Intl.DateTimeFormat("pt-BR", {
 }).format(new Date());
 
 container.innerHTML = `
-  <div class="cabecalho-avisos ${temAvisos ? "" : "sem-avisos"}">
+  <div class="painel-avisos">
 
-    <h2 class="saudacao-usuario" id="nomeSaudacao">
-      Olá, ${escaparHTML(membroAtual.nome)}! 👋
-    </h2>
+    <div class="cabecalho-avisos ${temAvisos ? "" : "sem-avisos"}">
 
-    ${temAvisos ? `
-      <p class="subtitulo-saudacao">
-        Seus avisos e atividades:
+      <h2 class="saudacao-usuario" id="nomeSaudacao">
+        Olá, ${escaparHTML(membroAtual.nome)}! 👋
+      </h2>
+
+      ${temAvisos ? `
+        <p class="subtitulo-saudacao">
+          Seus avisos e atividades:
+        </p>
+      ` : ""}
+
+      <p class="data-saudacao">
+        ${dataHoje}
       </p>
-    ` : ""}
 
-    <p class="data-saudacao">
-      ${dataHoje}
-    </p>
+    </div>
+
+    <div class="conteudo-painel-avisos"></div>
 
   </div>
 `;
+
+const painelConteudo = container.querySelector(
+  ".conteudo-painel-avisos"
+);
 
 const nomeSaudacao = document.getElementById("nomeSaudacao");
 
@@ -1651,12 +1733,12 @@ while (
 }
 
  if (avisos.length === 0) {
-  container.insertAdjacentHTML("beforeend", `
-    <div class="vazio">
-      <strong>Nenhum aviso por enquanto.</strong><br>
-      Os avisos da turma aparecerão aqui.
-    </div>
-  `);
+  painelConteudo.insertAdjacentHTML("beforeend", `
+  <div class="vazio">
+    <strong>Nenhum aviso por enquanto.</strong><br>
+    Os avisos da turma aparecerão aqui.
+  </div>
+`);
   return;
 }
 
@@ -1909,7 +1991,7 @@ function criarCategoria(titulo, classe, lista, renderizar) {
   });
 
   secao.appendChild(cabecalho);
-  container.appendChild(secao);
+  painelConteudo.appendChild(secao);
 }
 
 
